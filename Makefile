@@ -19,9 +19,9 @@ $(LIB): $(BIN)/shm_vku.o
 	$(AR) rcs $@ $^
 
 # build/demo1/writer is built from demo/demo1/writer.c, and so on
-$(PROGS): $(BIN)/%: demo/%.c $(LIB) demo/demo_log.h
+$(PROGS): $(BIN)/%: demo/%.c $(LIB)
 	mkdir -p $(@D)
-	$(CC) $(CFLAGS) $(filter-out %.h,$^) -o $@ -lrt -lpthread
+	$(CC) $(CFLAGS) $^ -o $@ -lrt -lpthread
 
 clean:
 	rm -rf $(BIN)

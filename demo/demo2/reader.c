@@ -7,9 +7,9 @@
  * Run ./writer first.
  */
 #include "shm_vku.h"
-#include "../demo_log.h"
 
 #include <stdio.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -17,6 +17,9 @@
 #define SHM_NAME	"/vku_test2"
 #define SHM_SIZE	4096
 #define NUM_READERS	2
+
+/* Opened before fork(), so both readers write to the same file */
+static FILE *logfile;
 
 /* Body of one reader process */
 static int run_reader(void)
@@ -29,13 +32,15 @@ static int run_reader(void)
 		perror("shm_open_vku");
 		return 1;
 	}
-	log_printf("[reader %d] opened %s, waiting for the writer...\n", pid,
-		   SHM_NAME);
+	printf("[reader %d] opened %s, waiting for the writer...\n", pid,
+	       SHM_NAME);
 
 	/* Runs until you stop it with Ctrl+C */
 	while (1) {
 		shm_read_vku(&info, buffer, sizeof(buffer));
-		log_printf("[reader %d] read: \"%s\"\n", pid, buffer);
+		printf("[reader %d] read: \"%s\"\n", pid, buffer);
+		fprintf(logfile, "[reader %d] read: \"%s\"\n", pid, buffer);
+		fflush(logfile);
 		usleep(500000);
 	}
 }
@@ -44,7 +49,12 @@ int main(void)
 {
 	int i;
 
-	log_open("demo2_reader.log");
+	mkdir("logs", 0775);	/* does nothing if it already exists */
+	logfile = fopen("logs/demo2_reader.log", "w");
+	if (!logfile) {
+		perror("fopen");
+		return 1;
+	}
 
 	/* Each child is a separate process with its own PID */
 	for (i = 0; i < NUM_READERS; i++) {

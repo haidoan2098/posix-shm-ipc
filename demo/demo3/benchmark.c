@@ -1,6 +1,6 @@
 #include "shm_vku.h"
-#include "../demo_log.h"
 #include <stdio.h>
+#include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
@@ -11,6 +11,8 @@
 #define CHUNK_SIZE  4096
 #define TOTAL_SIZE  (10 * 1024 * 1024) /* 10 MB data */
 #define NUM_CHUNKS  (TOTAL_SIZE / CHUNK_SIZE)
+
+static FILE *logfile;
 
 /* Hàm tính độ trễ (giây) */
 double get_time_diff(struct timespec *start, struct timespec *end) {
@@ -59,7 +61,8 @@ void benchmark_shm() {
     shm_close_vku(&shm);
     shm_destroy_vku(TEST_NAME);
 
-    log_printf("[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    printf("[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    fprintf(logfile, "[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 /* Đo lường tốc độ Pipe tiêu chuẩn */
@@ -102,19 +105,26 @@ void benchmark_pipe() {
 
     clock_gettime(CLOCK_MONOTONIC, &end);
     
-    log_printf("[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    printf("[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    fprintf(logfile, "[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 int main() {
-    log_open("demo3_benchmark.log");
+    mkdir("logs", 0775); /* does nothing if it already exists */
+    logfile = fopen("logs/demo3_benchmark.log", "w");
+    if (!logfile) {
+        perror("fopen");
+        return 1;
+    }
 
-    log_printf("=============================================\n");
-    log_printf("   BENCHMARK: TRANFER 10MB DATA (IPC)\n");
-    log_printf("=============================================\n");
+    printf("=============================================\n");
+    printf("   BENCHMARK: TRANFER 10MB DATA (IPC)\n");
+    printf("=============================================\n");
     
     benchmark_pipe();
     benchmark_shm();
+    fclose(logfile);
     
-    log_printf("=============================================\n");
+    printf("=============================================\n");
     return 0;
 }
