@@ -7,6 +7,7 @@
  * Run ./writer first.
  */
 #include "shm_vku.h"
+#include "../demo_log.h"
 
 #include <stdio.h>
 #include <sys/wait.h>
@@ -28,13 +29,13 @@ static int run_reader(void)
 		perror("shm_open_vku");
 		return 1;
 	}
-	printf("[reader %d] opened %s, waiting for the writer...\n", pid,
-	       SHM_NAME);
+	log_printf("[reader %d] opened %s, waiting for the writer...\n", pid,
+		   SHM_NAME);
 
 	/* Runs until you stop it with Ctrl+C */
 	while (1) {
 		shm_read_vku(&info, buffer, sizeof(buffer));
-		printf("[reader %d] read: \"%s\"\n", pid, buffer);
+		log_printf("[reader %d] read: \"%s\"\n", pid, buffer);
 		usleep(500000);
 	}
 }
@@ -42,6 +43,8 @@ static int run_reader(void)
 int main(void)
 {
 	int i;
+
+	log_open("demo2_reader.log");
 
 	/* Each child is a separate process with its own PID */
 	for (i = 0; i < NUM_READERS; i++) {

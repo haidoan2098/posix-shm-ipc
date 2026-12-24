@@ -6,6 +6,7 @@
  * Run ./writer first.
  */
 #include "shm_vku.h"
+#include "../demo_log.h"
 
 #include <stdio.h>
 #include <unistd.h>
@@ -19,16 +20,18 @@ int main(void)
 	struct shm_info info;
 	char buffer[SHM_SIZE];
 
+	log_open("demo1_reader.log");
+
 	if (shm_open_vku(&info, SHM_NAME, SHM_SIZE) < 0) {
 		perror("shm_open_vku");
 		return 1;
 	}
-	printf("[reader] opened %s, waiting for the writer...\n", SHM_NAME);
+	log_printf("[reader] opened %s, waiting for the writer...\n", SHM_NAME);
 
 	/* Runs until you stop it with Ctrl+C */
 	while (1) {
 		shm_read_vku(&info, buffer, sizeof(buffer));
-		printf("[reader] read: \"%s\"\n", buffer);
+		log_printf("[reader] read: \"%s\"\n", buffer);
 		usleep(500000);
 	}
 }

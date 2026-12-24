@@ -6,6 +6,7 @@
  * Start this first, then run ./reader in another terminal.
  */
 #include "shm_vku.h"
+#include "../demo_log.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -21,6 +22,8 @@ int main(void)
 	char message[64];
 	int i;
 
+	log_open("demo1_writer.log");
+
 	/* Remove a leftover from an earlier run stopped with Ctrl+C */
 	shm_destroy_vku(SHM_NAME);
 
@@ -28,8 +31,8 @@ int main(void)
 		perror("shm_create_vku");
 		return 1;
 	}
-	printf("[writer] created %s, now run ./reader in another terminal\n",
-	       SHM_NAME);
+	log_printf("[writer] created %s, now run ./reader in another terminal\n",
+		   SHM_NAME);
 
 	printf("[writer] press Enter to start writing...");
 	getchar();
@@ -38,7 +41,7 @@ int main(void)
 	for (i = 1; ; i++) {
 		snprintf(message, sizeof(message), "message %d", i);
 		shm_write_vku(&info, message, strlen(message) + 1);
-		printf("[writer] wrote: \"%s\"\n", message);
+		log_printf("[writer] wrote: \"%s\"\n", message);
 		sleep(1);
 	}
 }

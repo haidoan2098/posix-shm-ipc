@@ -1,4 +1,5 @@
 #include "shm_vku.h"
+#include "../demo_log.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,7 +9,7 @@
 
 #define TEST_NAME   "/vku_bench"
 #define CHUNK_SIZE  4096
-#define TOTAL_SIZE  (10 * 1024 * 1024) /* Truyền 10 MB dữ liệu */
+#define TOTAL_SIZE  (10 * 1024 * 1024) /* 10 MB data */
 #define NUM_CHUNKS  (TOTAL_SIZE / CHUNK_SIZE)
 
 /* Hàm tính độ trễ (giây) */
@@ -19,7 +20,7 @@ double get_time_diff(struct timespec *start, struct timespec *end) {
 /* Đo lường tốc độ Shared Memory */
 void benchmark_shm() {
     struct timespec start, end;
-    struct shm_info shm; /* Đã sửa khớp với Dev 1 */
+    struct shm_info shm;
     int status;
 
     shm_destroy_vku(TEST_NAME);
@@ -44,7 +45,7 @@ void benchmark_shm() {
         struct shm_info r;
         shm_open_vku(&r, TEST_NAME, CHUNK_SIZE);
         for (int i = 0; i < NUM_CHUNKS; i++) {
-            shm_read_vku(&r, buf, CHUNK_SIZE); /* Đã sửa thành 3 tham số */
+            shm_read_vku(&r, buf, CHUNK_SIZE); 
         }
         shm_close_vku(&r);
         _exit(0);
@@ -58,7 +59,7 @@ void benchmark_shm() {
     shm_close_vku(&shm);
     shm_destroy_vku(TEST_NAME);
 
-    printf("[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    log_printf("[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 /* Đo lường tốc độ Pipe tiêu chuẩn */
@@ -101,17 +102,19 @@ void benchmark_pipe() {
 
     clock_gettime(CLOCK_MONOTONIC, &end);
     
-    printf("[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
+    log_printf("[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 int main() {
-    printf("=============================================\n");
-    printf("   BENCHMARK: TRANFER 10MB DATA (IPC)\n");
-    printf("=============================================\n");
+    log_open("demo3_benchmark.log");
+
+    log_printf("=============================================\n");
+    log_printf("   BENCHMARK: TRANFER 10MB DATA (IPC)\n");
+    log_printf("=============================================\n");
     
     benchmark_pipe();
     benchmark_shm();
     
-    printf("=============================================\n");
+    log_printf("=============================================\n");
     return 0;
 }

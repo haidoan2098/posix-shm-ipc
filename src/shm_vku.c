@@ -13,10 +13,6 @@
  *
  * @ready is volatile so that the wait loop reloads it from memory on every
  * iteration instead of keeping it in a register.
- *
- * volatile does not stop the CPU from reordering the data stores and the
- * flag store. That is fine on x86 (stores stay in order), but not
- * guaranteed on other architectures such as ARM.
  */
 struct shm {
 	volatile bool	ready;
