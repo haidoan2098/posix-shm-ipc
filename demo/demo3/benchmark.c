@@ -58,7 +58,7 @@ void benchmark_shm() {
     shm_close_vku(&shm);
     shm_destroy_vku(TEST_NAME);
 
-    printf("[Shared Memory] Thoi gian truyen 10MB: %f giay\n", get_time_diff(&start, &end));
+    printf("[Shared Memory] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 /* Đo lường tốc độ Pipe tiêu chuẩn */
@@ -101,12 +101,12 @@ void benchmark_pipe() {
 
     clock_gettime(CLOCK_MONOTONIC, &end);
     
-    printf("[Standard Pipe] Thoi gian truyen 10MB: %f giay\n", get_time_diff(&start, &end));
+    printf("[Standard Pipe] Time Tranfer 10MB: %f second\n", get_time_diff(&start, &end));
 }
 
 int main() {
     printf("=============================================\n");
-    printf("   BENCHMARK: TRUYEN 10MB DU LIEU (IPC)\n");
+    printf("   BENCHMARK: TRANFER 10MB DATA (IPC)\n");
     printf("=============================================\n");
     
     benchmark_pipe();
